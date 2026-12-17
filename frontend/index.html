@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MultiDub AI — Multilingual Video Dubbing Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAFAFC] text-[#17172B]">
+
+  <!-- Global Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Frosted Light Navigation Bar -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- MultiDub AI Brand Logo -->
+      <a href="#/landing" onclick="navigateTo('landing'); return false;" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-105" style="background: linear-gradient(135deg, #7047EB 0%, #4385F5 100%);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="9" width="2.4" height="6" rx="1.2" fill="white" fill-opacity="0.88"/>
+            <rect x="7.4" y="5" width="2.4" height="14" rx="1.2" fill="white"/>
+            <rect x="11.8" y="3" width="2.4" height="18" rx="1.2" fill="white"/>
+            <rect x="16.2" y="7" width="2.4" height="10" rx="1.2" fill="white" fill-opacity="0.92"/>
+            <path d="M20.5 9.5L22.5 12L20.5 14.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display text-base sm:text-lg font-extrabold tracking-tight text-[#17172B]">MultiDub <span class="gradient-text">AI</span></span>
+          <span class="hidden lg:block text-[10px] font-medium text-[#77778A] -mt-1">Voice-Preserving Video Dubbing</span>
+        </div>
+      </a>
+
+      <!-- Center Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-0.5 lg:gap-1 text-xs lg:text-sm font-medium text-[#77778A] whitespace-nowrap">
+        <button type="button" data-nav="landing" onclick="navigateTo('landing')" class="nav-pill whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg hover:text-[#17172B] hover:bg-[#F2EEFF]/70 transition">Overview</button>
+        <button type="button" onclick="scrollToLandingSection('landing-features')" class="whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg hover:text-[#17172B] hover:bg-[#F2EEFF]/70 transition">Features</button>
+        <button type="button" onclick="scrollToLandingSection('landing-languages')" class="whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg hover:text-[#17172B] hover:bg-[#F2EEFF]/70 transition">Languages</button>
+        <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-pill whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg hover:text-[#17172B] hover:bg-[#F2EEFF]/70 transition">Dashboard</button>
+        <button type="button" data-nav="studio" onclick="openStudioFreshOrCurrent()" class="nav-pill whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg hover:text-[#17172B] hover:bg-[#F2EEFF]/70 transition">Studio</button>
+      </nav>
+
+      <!-- Right Actions & Auth Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
+        <button id="btnShowRegistry" type="button" title="Language Support Matrix" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold btn-secondary-light whitespace-nowrap">
+          <i data-lucide="globe" class="w-3.5 h-3.5 text-[#7047EB]"></i>
+          <span class="hidden xl:inline">Language Matrix</span>
+        </button>
+
+        <button id="btnDiscardJob" type="button" title="Delete Job Data" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 border border-rose-200 transition whitespace-nowrap">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Delete Job</span>
+        </button>
+
+        <!-- Signed-Out Auth Buttons -->
+        <div id="navAuthLoggedOut" class="flex items-center gap-2 whitespace-nowrap">
+          <button type="button" onclick="navigateTo('auth', 'login')" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold btn-secondary-light whitespace-nowrap">
+            Sign In
+          </button>
+          <button type="button" onclick="startNewProjectInStudio()" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold btn-gradient flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Start Dubbing</span>
+          </button>
+        </div>
+
+        <!-- Signed-In User Menu -->
+        <div id="navAuthLoggedIn" class="hidden items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+          <div class="flex items-center gap-2 px-2 py-1 rounded-xl bg-[#F2EEFF] border border-[#E8E8EF]">
+            <span id="navUserInitials" class="w-6 h-6 rounded-lg text-[11px] font-bold text-white flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #7047EB, #4385F5);">U</span>
+            <span id="navUserName" class="hidden sm:inline text-xs font-semibold text-[#17172B] max-w-[90px] truncate">User</span>
+          </div>
+          <button type="button" id="btnNavLogout" onclick="logoutUser()" class="px-2 py-1.5 rounded-xl text-xs font-medium text-[#77778A] hover:text-rose-600 hover:bg-rose-50 transition" title="Sign Out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="startNewProjectInStudio()" class="px-3.5 py-2 rounded-xl text-xs font-semibold btn-gradient flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">New Project</span>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="btnMobileMenu" type="button" onclick="toggleMobileNav()" class="md:hidden p-2 rounded-xl border border-[#E8E8EF] bg-white text-[#17172B]" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Drawer -->
+    <div id="mobileNavDrawer" class="hidden md:hidden border-t border-[#E8E8EF] bg-white px-4 py-3 space-y-1.5 text-sm font-medium">
+      <button type="button" onclick="navigateTo('landing'); toggleMobileNav(true);" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F2EEFF] text-[#17172B]">Overview</button>
+      <button type="button" onclick="scrollToLandingSection('landing-features'); toggleMobileNav(true);" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F2EEFF] text-[#77778A]">Features</button>
+      <button type="button" onclick="scrollToLandingSection('landing-languages'); toggleMobileNav(true);" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F2EEFF] text-[#77778A]">Supported Languages</button>
+      <button type="button" onclick="navigateTo('dashboard'); toggleMobileNav(true);" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F2EEFF] text-[#17172B]">Dashboard</button>
+      <button type="button" onclick="openStudioFreshOrCurrent(); toggleMobileNav(true);" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F2EEFF] text-[#7047EB] font-semibold">Dubbing Studio</button>
+      <button type="button" onclick="document.getElementById('btnShowRegistry').click(); toggleMobileNav(true);" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[#F2EEFF] text-[#77778A]">Language Matrix</button>
+      <div id="mobileAuthRow" class="pt-2 border-t border-[#E8E8EF] flex gap-2">
+        <button type="button" onclick="navigateTo('auth', 'login'); toggleMobileNav(true);" class="flex-1 py-2 rounded-xl text-xs font-semibold btn-secondary-light">Sign In</button>
+        <button type="button" onclick="navigateTo('auth', 'register'); toggleMobileNav(true);" class="flex-1 py-2 rounded-xl text-xs font-semibold btn-gradient">Create Account</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 1: LANDING PAGE                                                   -->
+  <!-- ====================================================================== -->
+  <div id="view-landing" class="flex-1 flex flex-col">
+
+    <!-- Hero Section -->
+    <section class="hero-mesh-bg border-b border-[#E8E8EF] overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E8E8EF] shadow-sm text-xs font-semibold text-[#7047EB]">
+              <span class="w-2 h-2 rounded-full bg-[#7047EB] animate-pulse"></span>
+              AI Video Translation, Voice Cloning &amp; Lip-Sync
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#17172B] leading-[1.12]">
+              Speak to the World in <span class="gradient-text">Your Own Voice</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-[#77778A] leading-relaxed max-w-xl">
+              Upload a short or long video, review editable speech transcripts and translations, clone the speaker's vocal identity cleanly across languages, and export lip-synced MP4 videos while keeping every original facial expression intact.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" onclick="startNewProjectInStudio()" class="px-6 py-3.5 rounded-2xl text-sm font-bold btn-gradient flex items-center gap-2">
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                Start Dubbing
+              </button>
+              <button type="button" onclick="scrollToLandingSection('landing-features')" class="px-6 py-3.5 rounded-2xl text-sm font-semibold btn-secondary-light flex items-center gap-2">
+                <i data-lucide="compass" class="w-4 h-4 text-[#7047EB]"></i>
+                Explore Features
+              </button>
+              <button type="button" onclick="navigateTo('dashboard')" class="px-4 py-3.5 rounded-2xl text-sm font-semibold text-[#77778A] hover:text-[#7047EB] transition flex items-center gap-1.5">
+                Open Dashboard <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#E8E8EF]/90 max-w-lg">
+              <div>
+                <div class="font-display text-xl font-extrabold text-[#17172B]">22</div>
+                <div class="text-xs text-[#77778A]">Supported Languages</div>
+              </div>
+              <div>
+                <div class="font-display text-xl font-extrabold text-[#7047EB]">30s Clip</div>
+                <div class="text-xs text-[#77778A]">Auto-Trimmed &gt;30s</div>
+              </div>
+              <div>
+                <div class="font-display text-xl font-extrabold text-[#4385F5]">100%</div>
+                <div class="text-xs text-[#77778A]">Local Privacy Control</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Video Dubbing Demonstration Card -->
+          <div class="lg:col-span-6 relative">
+            <div class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl glass-pill absolute -top-4 -left-4 z-10 animate-float">
+              <span class="w-7 h-7 rounded-xl bg-[#F2EEFF] text-[#7047EB] flex items-center justify-center"><i data-lucide="audio-waveform" class="w-4 h-4"></i></span>
+              <div class="text-left">
+                <div class="text-[11px] font-bold text-[#17172B]">Voice Reference Verified</div>
+                <div class="text-[10px] text-[#77778A]">Clean timbre &amp; pitch locked</div>
+              </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl glass-pill absolute -bottom-4 right-4 z-10 animate-float-delayed">
+              <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="scan-face" class="w-4 h-4"></i></span>
+              <div class="text-left">
+                <div class="text-[11px] font-bold text-[#17172B]">Active Speaker Tracked</div>
+                <div class="text-[10px] text-[#77778A]">Background posters ignored</div>
+              </div>
+            </div>
+
+            <div class="saas-card p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#7047EB]">Live Interactive Demo</span>
+                  <h2 class="text-base font-bold text-[#17172B]">One Speaker, Multiple Languages</h2>
+                </div>
+                <button type="button" onclick="loadSampleFromLanding('sample_en_speaker.mp4')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F2EEFF] text-[#7047EB] hover:bg-[#7047EB] hover:text-white transition">
+                  Try in Studio
+                </button>
+              </div>
+
+              <!-- Demo Video Preview Switcher -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-[#FAFAFC] border border-[#E8E8EF] space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-semibold">
+                    <span class="text-[#17172B]">🇺🇸 Original (EN)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-white border border-[#E8E8EF] text-[#77778A]">Source</span>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-white border border-[#E8E8EF] text-xs text-[#17172B] leading-relaxed">
+                    "Welcome to our product demonstration. Multilingual dubbing reaches global audiences seamlessly."
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#F2EEFF]/70 border border-[#7047EB]/25 space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-semibold">
+                    <span id="demoTargetTitle" class="text-[#7047EB]">🇪🇸 Dubbed (Spanish)</span>
+                    <span id="demoTargetBadge" class="px-2 py-0.5 rounded-full bg-white text-[#7047EB] border border-[#7047EB]/20">Lip-Synced</span>
+                  </div>
+                  <div id="demoTargetTranscript" class="p-2.5 rounded-lg bg-white border border-[#E8E8EF] text-xs text-[#17172B] leading-relaxed min-h-[60px]">
+                    "Bienvenidos a nuestra demostración de producto. El doblaje multilingüe llega a audiencias globales sin problemas."
+                  </div>
+                </div>
+              </div>
+
+              <!-- Demo Language Switcher Pills -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap gap-1.5" id="landingDemoLangButtons">
+                  <button type="button" onclick="switchLandingDemo('es', this)" class="demo-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7047EB] text-white transition">🇪🇸 Spanish</button>
+                  <button type="button" onclick="switchLandingDemo('hi', this)" class="demo-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F4F9] text-[#77778A] hover:text-[#17172B] transition">🇮🇳 Hindi</button>
+                  <button type="button" onclick="switchLandingDemo('fr', this)" class="demo-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F4F9] text-[#77778A] hover:text-[#17172B] transition">🇫🇷 French</button>
+                  <button type="button" onclick="switchLandingDemo('te', this)" class="demo-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F4F9] text-[#77778A] hover:text-[#17172B] transition">🇮🇳 Telugu</button>
+                </div>
+                <span class="text-[11px] text-[#77778A] flex items-center gap-1">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Honest model labels
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Showcase -->
+    <section id="landing-features" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal-on-scroll">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB] text-xs font-bold mb-3">Platform Capabilities</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-[#17172B]">Built for Accuracy, Transparency &amp; Control</h2>
+        <p class="text-sm sm:text-base text-[#77778A] mt-3">Every stage runs behind explicit checkpoints so you stay in control of source language, scripts, voice consent, and synchronization.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="saas-card saas-card-interactive p-6 reveal-on-scroll space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-[#F2EEFF] text-[#7047EB] flex items-center justify-center"><i data-lucide="mic-vocal" class="w-5 h-5"></i></div>
+          <h3 class="text-base font-bold text-[#17172B]">Multilingual Voice Preservation</h3>
+          <p class="text-sm text-[#77778A]">Extracts clean speaker voice references across your full video and supports XTTS-v2 or ElevenLabs cloning with honest synthetic fallback opt-in.</p>
+        </div>
+
+        <div class="saas-card saas-card-interactive p-6 reveal-on-scroll space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-[#4385F5] flex items-center justify-center"><i data-lucide="scissors" class="w-5 h-5"></i></div>
+          <h3 class="text-base font-bold text-[#17172B]">Smart 30s Long-Video Processing</h3>
+          <p class="text-sm text-[#77778A]">Accepts long videos seamlessly, displays full duration, and automatically trims the first 30 seconds at a locked constant framerate with zero VFR drift.</p>
+        </div>
+
+        <div class="saas-card saas-card-interactive p-6 reveal-on-scroll space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+          <h3 class="text-base font-bold text-[#17172B]">Smart Speaker &amp; Poster Filtering</h3>
+          <p class="text-sm text-[#77778A]">Tracks face trajectories across frames, filters static wall pictures or posters, analyzes audio voice count, and lets you select the active speaker.</p>
+        </div>
+
+        <div class="saas-card saas-card-interactive p-6 reveal-on-scroll space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="file-edit" class="w-5 h-5"></i></div>
+          <h3 class="text-base font-bold text-[#17172B]">Editable Scripts Before Dubbing</h3>
+          <p class="text-sm text-[#77778A]">Inspect and edit source transcriptions and per-language translations before generating speech so technical terms and timing read naturally.</p>
+        </div>
+
+        <div class="saas-card saas-card-interactive p-6 reveal-on-scroll space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-[#F2EEFF] text-[#7047EB] flex items-center justify-center"><i data-lucide="music" class="w-5 h-5"></i></div>
+          <h3 class="text-base font-bold text-[#17172B]">Ambient Background Preservation</h3>
+          <p class="text-sm text-[#77778A]">Attenuates spoken vocal frequencies and re-blends room tone and background ambiance behind the dubbed voice track.</p>
+        </div>
+
+        <div class="saas-card saas-card-interactive p-6 reveal-on-scroll space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-[#4385F5] flex items-center justify-center"><i data-lucide="split-square-horizontal" class="w-5 h-5"></i></div>
+          <h3 class="text-base font-bold text-[#17172B]">Expression-Preserving Lip-Sync</h3>
+          <p class="text-sm text-[#77778A]">Synchronizes lip aperture directly to final target audio timestamps while preserving original eyes, brows, and natural facial expression.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="landing-how" class="bg-[#F2EEFF]/60 border-y border-[#E8E8EF] py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal-on-scroll">
+          <span class="inline-block px-3 py-1 rounded-full bg-white border border-[#E8E8EF] text-[#7047EB] text-xs font-bold mb-3">Workflow</span>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-[#17172B]">From Source Video to Dubbed MP4 in 4 Steps</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="saas-card p-6 reveal-on-scroll">
+            <div class="w-8 h-8 rounded-full text-xs font-extrabold text-white flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #7047EB, #4385F5);">1</div>
+            <h3 class="font-bold text-sm text-[#17172B] mb-1.5">Upload &amp; Extract</h3>
+            <p class="text-xs text-[#77778A] leading-relaxed">Upload MP4, MOV, AVI, MKV, or WEBM. Audio is extracted, background separated, and long videos trimmed to a synced 30s segment.</p>
+          </div>
+          <div class="saas-card p-6 reveal-on-scroll">
+            <div class="w-8 h-8 rounded-full text-xs font-extrabold text-white flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #7047EB, #4385F5);">2</div>
+            <h3 class="font-bold text-sm text-[#17172B] mb-1.5">Verify Face &amp; Text</h3>
+            <p class="text-xs text-[#77778A] leading-relaxed">Confirm active speaker track, verify detected source language, and edit the transcribed text before translation.</p>
+          </div>
+          <div class="saas-card p-6 reveal-on-scroll">
+            <div class="w-8 h-8 rounded-full text-xs font-extrabold text-white flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #7047EB, #4385F5);">3</div>
+            <h3 class="font-bold text-sm text-[#17172B] mb-1.5">Translate &amp; Clone</h3>
+            <p class="text-xs text-[#77778A] leading-relaxed">Pick multiple target languages, edit translations, confirm speaker consent, and preview synthesized voice tracks.</p>
+          </div>
+          <div class="saas-card p-6 reveal-on-scroll">
+            <div class="w-8 h-8 rounded-full text-xs font-extrabold text-white flex items-center justify-center mb-4" style="background: linear-gradient(135deg, #7047EB, #4385F5);">4</div>
+            <h3 class="font-bold text-sm text-[#17172B] mb-1.5">Lip-Sync &amp; Download</h3>
+            <p class="text-xs text-[#77778A] leading-relaxed">Generate frame-locked lip synchronization, compare original vs dubbed side-by-side, and download separate MP4s.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Languages Section -->
+    <section id="landing-languages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 reveal-on-scroll">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB] text-xs font-bold mb-2">Language Support Registry</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#17172B]">Transparent Coverage Across 22 Languages</h2>
+          <p class="text-sm text-[#77778A] mt-1">Each language displays verified ASR, Translation, Voice Cloning, and Standard Fallback readiness.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="filterLandingLanguages('all', this)" class="landing-lang-filter px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#7047EB] text-white transition">All Languages</button>
+          <button type="button" onclick="filterLandingLanguages('cloning', this)" class="landing-lang-filter px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-[#E8E8EF] text-[#77778A] hover:text-[#17172B] transition">Voice Cloning</button>
+          <button type="button" onclick="filterLandingLanguages('fallback', this)" class="landing-lang-filter px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-[#E8E8EF] text-[#77778A] hover:text-[#17172B] transition">Synthetic Only</button>
+        </div>
+      </div>
+
+      <div id="landingLanguagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <!-- Populated from GET /api/languages -->
+      </div>
+    </section>
+
+    <!-- Technology Showcase -->
+    <section id="landing-tech" class="bg-white border-y border-[#E8E8EF] py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-10 reveal-on-scroll">
+          <span class="inline-block px-3 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB] text-xs font-bold mb-2">Modular Stack</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#17172B]">Powered by Modular AI Adapters</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
+          <div class="p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] reveal-on-scroll">
+            <div class="text-xs font-bold text-[#17172B]">Faster-Whisper</div>
+            <div class="text-[11px] text-[#77778A] mt-1">Speech &amp; Lang Detect</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] reveal-on-scroll">
+            <div class="text-xs font-bold text-[#17172B]">OpenCV YuNet</div>
+            <div class="text-[11px] text-[#77778A] mt-1">Speaker Face Tracking</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] reveal-on-scroll">
+            <div class="text-xs font-bold text-[#17172B]">Deep-Translator</div>
+            <div class="text-[11px] text-[#77778A] mt-1">Multilingual MT</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] reveal-on-scroll">
+            <div class="text-xs font-bold text-[#17172B]">XTTS-v2 / ElevenLabs</div>
+            <div class="text-[11px] text-[#77778A] mt-1">Voice Cloning</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] reveal-on-scroll">
+            <div class="text-xs font-bold text-[#17172B]">Audio-Viseme / Wav2Lip</div>
+            <div class="text-[11px] text-[#77778A] mt-1">Time-Locked Lip-Sync</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] reveal-on-scroll">
+            <div class="text-xs font-bold text-[#17172B]">FFmpeg CFR</div>
+            <div class="text-[11px] text-[#77778A] mt-1">A/V Mux &amp; Ambiance</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="landing-faq" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 w-full">
+      <div class="text-center mb-10 reveal-on-scroll">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB] text-xs font-bold mb-2">FAQ</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#17172B]">Common Questions</h2>
+      </div>
+      <div class="space-y-3" id="faqAccordion">
+        <div class="faq-item saas-card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-left text-sm font-bold text-[#17172B]">
+            <span>What happens when I upload a video longer than 30 seconds?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#77778A] faq-chevron transition-transform"></i>
+          </button>
+          <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-[#77778A]">
+            Videos longer than 30 seconds are accepted up to 200 MB. MultiDub AI reads and shows your full duration, scans the full audio to extract the clearest voice reference, and processes the first 30 seconds for dubbing and lip-sync.
+          </div>
+        </div>
+        <div class="faq-item saas-card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-left text-sm font-bold text-[#17172B]">
+            <span>How does MultiDub AI avoid mistaking posters or background photos for speakers?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#77778A] faq-chevron transition-transform"></i>
+          </button>
+          <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-[#77778A]">
+            Face detections are linked across frames into persistent tracks, filtered against static/small wall regions, cross-checked against audio voice clustering and mouth motion, and when multiple people appear, you can click the target speaker directly.
+          </div>
+        </div>
+        <div class="faq-item saas-card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-left text-sm font-bold text-[#17172B]">
+            <span>Does voice cloning preserve my voice for every language?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#77778A] faq-chevron transition-transform"></i>
+          </button>
+          <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-[#77778A]">
+            No — MultiDub AI never fakes voice cloning. When local XTTS-v2 or ElevenLabs API credentials are configured and the target language supports cross-lingual cloning, your timbre is cloned. Otherwise, you can review the exact limitation and explicitly opt in to standard synthetic voices.
+          </div>
+        </div>
+        <div class="faq-item saas-card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full px-5 py-4 flex items-center justify-between text-left text-sm font-bold text-[#17172B]">
+            <span>Where are my videos stored and can I delete them?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#77778A] faq-chevron transition-transform"></i>
+          </button>
+          <div class="faq-content px-5 pb-4 text-xs sm:text-sm text-[#77778A]">
+            Uploaded clips and outputs are processed locally per job under server storage and are never used to train external models. You can click <strong>Delete Job Data</strong> or delete any project from your Dashboard to erase files immediately.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Professional Footer -->
+    <footer class="bg-white border-t border-[#E8E8EF] py-10 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #7047EB, #4385F5);">
+            <i data-lucide="languages" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm text-[#17172B]">MultiDub AI</div>
+            <div class="text-xs text-[#77778A]">Multilingual Video Dubbing &amp; Lip-Sync Platform</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-5 text-xs font-medium text-[#77778A]">
+          <button type="button" onclick="navigateTo('dashboard')" class="hover:text-[#7047EB] transition">Dashboard</button>
+          <button type="button" onclick="startNewProjectInStudio()" class="hover:text-[#7047EB] transition">Dubbing Studio</button>
+          <button type="button" onclick="document.getElementById('btnShowRegistry').click()" class="hover:text-[#7047EB] transition">Language Support Matrix</button>
+          <button type="button" onclick="navigateTo('auth', 'login')" class="hover:text-[#7047EB] transition">Workspace Sign In</button>
+        </div>
+        <div class="text-xs text-[#77778A] text-center md:text-right">
+          Local-first processing &bull; Consent-gated voice synthesis
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 2: DASHBOARD                                                      -->
+  <!-- ====================================================================== -->
+  <div id="view-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Sidebar Navigation -->
+      <aside class="lg:col-span-3 saas-card p-4 space-y-2">
+        <div class="px-3 py-2 border-b border-[#E8E8EF] mb-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#77778A]">Workspace</div>
+          <div id="dashSidebarUser" class="text-sm font-bold text-[#17172B] truncate mt-0.5">Local Guest Workspace</div>
+        </div>
+
+        <button type="button" onclick="refreshDashboard()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#F2EEFF] text-[#7047EB] text-xs font-bold transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Recent Projects
+        </button>
+        <button type="button" onclick="startNewProjectInStudio()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[#17172B] hover:bg-[#FAFAFC] text-xs font-semibold transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-[#7047EB]"></i> Create New Project
+        </button>
+        <button type="button" onclick="openStudioFreshOrCurrent()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[#77778A] hover:text-[#17172B] hover:bg-[#FAFAFC] text-xs font-semibold transition">
+          <i data-lucide="sliders" class="w-4 h-4"></i> Active Studio Session
+        </button>
+        <button type="button" onclick="document.getElementById('btnShowRegistry').click()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[#77778A] hover:text-[#17172B] hover:bg-[#FAFAFC] text-xs font-semibold transition">
+          <i data-lucide="table" class="w-4 h-4"></i> Language Matrix
+        </button>
+
+        <div class="mt-4 p-3 rounded-xl bg-[#FAFAFC] border border-[#E8E8EF] text-[11px] text-[#77778A] leading-relaxed">
+          <strong class="text-[#17172B]">Privacy Mode:</strong> Projects live strictly in local server storage and are never shared or used for training.
+        </div>
+      </aside>
+
+      <!-- Main Dashboard Content -->
+      <div class="lg:col-span-9 space-y-6">
+        <!-- Welcome Banner -->
+        <div class="saas-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-white to-[#F2EEFF]/80">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2EEFF] text-[#7047EB] text-[11px] font-bold mb-2">Dashboard Overview</span>
+            <h1 id="dashWelcomeTitle" class="font-display text-2xl font-extrabold text-[#17172B]">Welcome to MultiDub AI</h1>
+            <p class="text-xs sm:text-sm text-[#77778A] mt-1">Manage your recent multilingual dubbing jobs, resume unfinished edits, or start a new clip.</p>
+          </div>
+          <button type="button" onclick="startNewProjectInStudio()" class="px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold btn-gradient flex items-center gap-2 shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i> Create New Project
+          </button>
+        </div>
+
+        <!-- Statistics Cards (Real Data from GET /api/jobs) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="dashStatsGrid">
+          <div class="saas-card p-4">
+            <div class="text-xs text-[#77778A] font-medium">Total Projects</div>
+            <div id="statTotalProjects" class="font-display text-2xl font-extrabold text-[#17172B] mt-1">—</div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-xs text-[#77778A] font-medium">Completed Dubs</div>
+            <div id="statCompletedProjects" class="font-display text-2xl font-extrabold text-emerald-600 mt-1">—</div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-xs text-[#77778A] font-medium">Exported Tracks</div>
+            <div id="statExportedTracks" class="font-display text-2xl font-extrabold text-[#7047EB] mt-1">—</div>
+          </div>
+          <div class="saas-card p-4">
+            <div class="text-xs text-[#77778A] font-medium">Minutes Processed</div>
+            <div id="statProcessedMinutes" class="font-display text-2xl font-extrabold text-[#4385F5] mt-1">—</div>
+          </div>
+        </div>
+
+        <!-- Processing History & Filters -->
+        <div class="saas-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[#17172B]">Recent Video Projects &amp; History</h2>
+              <p class="text-xs text-[#77778A]">Real jobs stored on your MultiDub AI workspace</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-[#77778A] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="dashSearchInput" type="text" placeholder="Search projects..." oninput="renderDashboardProjects()" class="pl-8 pr-3 py-1.5 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-xs text-[#17172B] focus:outline-none focus:border-[#7047EB]" />
+              </div>
+              <select id="dashStatusFilter" onchange="renderDashboardProjects()" class="px-3 py-1.5 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-xs text-[#17172B] focus:outline-none focus:border-[#7047EB]">
+                <option value="all">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="ready_for_user">Awaiting Review</option>
+                <option value="processing">Processing</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Skeleton Loader -->
+          <div id="dashSkeleton" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 border border-[#E8E8EF] rounded-2xl space-y-3">
+              <div class="h-32 skeleton-box"></div>
+              <div class="h-4 w-2/3 skeleton-box"></div>
+              <div class="h-3 w-1/2 skeleton-box"></div>
+            </div>
+            <div class="p-4 border border-[#E8E8EF] rounded-2xl space-y-3">
+              <div class="h-32 skeleton-box"></div>
+              <div class="h-4 w-2/3 skeleton-box"></div>
+              <div class="h-3 w-1/2 skeleton-box"></div>
+            </div>
+          </div>
+
+          <div id="dashProjectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div id="dashEmptyState" class="hidden py-12 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-[#F2EEFF] text-[#7047EB] flex items-center justify-center">
+              <i data-lucide="film" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-sm font-bold text-[#17172B]">No Video Projects Found</h3>
+            <p class="text-xs text-[#77778A] max-w-sm mx-auto">Upload a short or long clip in the Dubbing Studio or load a test sample clip to get started.</p>
+            <button type="button" onclick="startNewProjectInStudio()" class="px-5 py-2.5 rounded-xl text-xs font-bold btn-gradient">Upload Your First Video</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 3: LOGIN & REGISTRATION                                           -->
+  <!-- ====================================================================== -->
+  <div id="view-auth" class="hidden flex-1 hero-mesh-bg flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md saas-card p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, #7047EB 0%, #4385F5 100%);">
+          <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+        </div>
+        <h2 id="authHeading" class="font-display text-2xl font-extrabold text-[#17172B]">Welcome back</h2>
+        <p id="authSubheading" class="text-xs text-[#77778A]">Sign in to manage your MultiDub AI workspace and projects</p>
+      </div>
+
+      <!-- Mode Switcher Pills -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-[#F4F4F9] border border-[#E8E8EF]">
+        <button id="authTabLogin" type="button" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition bg-white text-[#17172B] shadow-sm">Sign In</button>
+        <button id="authTabRegister" type="button" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold transition text-[#77778A]">Create Account</button>
+      </div>
+
+      <!-- Validation Alert -->
+      <div id="authValidationMsg" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" novalidate class="space-y-4">
+        <div id="authNameGroup" class="hidden space-y-1.5">
+          <label for="authNameInput" class="block text-xs font-semibold text-[#17172B]">Full Name</label>
+          <input id="authNameInput" type="text" autocomplete="name" placeholder="Jane Doe" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-sm text-[#17172B] focus:bg-white focus:outline-none focus:border-[#7047EB] transition" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="authEmailInput" class="block text-xs font-semibold text-[#17172B]">Email Address</label>
+          <input id="authEmailInput" type="email" autocomplete="email" required placeholder="you@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-sm text-[#17172B] focus:bg-white focus:outline-none focus:border-[#7047EB] transition" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="authPasswordInput" class="block text-xs font-semibold text-[#17172B]">Password</label>
+          <div class="relative">
+            <input id="authPasswordInput" type="password" autocomplete="current-password" required placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-sm text-[#17172B] focus:bg-white focus:outline-none focus:border-[#7047EB] transition" />
+            <button type="button" onclick="togglePasswordField('authPasswordInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#77778A] hover:text-[#17172B]" aria-label="Toggle password visibility">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="authConfirmGroup" class="hidden space-y-1.5">
+          <label for="authConfirmInput" class="block text-xs font-semibold text-[#17172B]">Confirm Password</label>
+          <div class="relative">
+            <input id="authConfirmInput" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-sm text-[#17172B] focus:bg-white focus:outline-none focus:border-[#7047EB] transition" />
+            <button type="button" onclick="togglePasswordField('authConfirmInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#77778A] hover:text-[#17172B]" aria-label="Toggle confirm password visibility">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <button id="btnAuthSubmit" type="submit" class="w-full py-3 rounded-xl text-sm font-bold btn-gradient transition">Sign In</button>
+      </form>
+
+      <div class="pt-3 border-t border-[#E8E8EF] text-center">
+        <button type="button" onclick="startNewProjectInStudio()" class="text-xs font-semibold text-[#7047EB] hover:underline">
+          Continue to Dubbing Studio in Local Mode &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 4: DUBBING STUDIO (7-Stage Pipeline + Complete Workflow)          -->
+  <!-- ====================================================================== -->
+  <main id="view-studio" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Studio Sub-header Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs text-[#77778A]">
+        <button type="button" onclick="navigateTo('dashboard')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E8EF] hover:border-[#7047EB] text-[#17172B] font-semibold transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Dashboard
+        </button>
+        <span>/</span>
+        <span class="font-semibold text-[#17172B]">Dubbing Studio</span>
+        <span id="studioJobIdBadge" class="hidden px-2 py-0.5 rounded-md bg-[#F2EEFF] text-[#7047EB] font-mono text-[11px] font-bold"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="startNewProjectInStudio()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold btn-secondary-light flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5 text-[#7047EB]"></i> New Clip
+        </button>
+      </div>
+    </div>
+
+    <!-- 7-Stage Real-Time Pipeline Processing Interface -->
+    <section id="pipelineProgressCard" class="hidden saas-card p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5">
+            <span id="statusBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#F2EEFF] text-[#7047EB] border border-[#7047EB]/25">Processing</span>
+            <span id="stepCounter" class="text-xs font-mono text-[#77778A]">Step 1 / 10</span>
+          </div>
+          <h2 id="stepTitle" class="font-display text-lg font-bold text-[#17172B]">Initializing Pipeline...</h2>
+        </div>
+
+        <div class="w-full md:w-80">
+          <div class="flex justify-between text-xs font-medium text-[#77778A] mb-1.5">
+            <span>Backend Pipeline Progress</span>
+            <span id="progressPercent" class="font-bold text-[#7047EB]">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#EFEFF5] rounded-full overflow-hidden">
+            <div id="progressBarFill" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #7047EB 0%, #4385F5 100%);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Required Stages -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs">
+        <div id="stage-1" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">01</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Video Upload</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+
+        <div id="stage-2" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">02</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Audio Extraction</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+
+        <div id="stage-3" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">03</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Speech Recognition</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+
+        <div id="stage-4" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">04</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Language Translation</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+
+        <div id="stage-5" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">05</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Voice Generation</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+
+        <div id="stage-6" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">06</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Lip Synchronization</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+
+        <div id="stage-7" class="pipeline-stage-item rounded-xl p-2.5 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-[#77778A]">07</span>
+            <span class="stage-dot w-2 h-2 rounded-full bg-[#E8E8EF]"></span>
+          </div>
+          <div class="font-semibold text-[#17172B] leading-tight">Final Video Export</div>
+          <div class="stage-sub text-[10px] text-[#77778A]">Pending</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Error Banner -->
+    <div id="globalErrorBanner" class="hidden saas-card border-rose-200 bg-rose-50/90 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-start gap-3">
+      <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+      <div class="flex-1">
+        <h3 class="text-sm font-bold text-rose-900">Action Needed / Pipeline Notice</h3>
+        <p id="globalErrorMessage" class="text-xs sm:text-sm text-rose-700 mt-1"></p>
+      </div>
+      <button id="btnResetSession" type="button" class="px-3.5 py-2 text-xs font-semibold bg-white border border-rose-200 hover:bg-rose-100 text-rose-700 rounded-xl transition shrink-0">
+        Start New Clip
+      </button>
+    </div>
+
+    <!-- STEP 1: Video Upload Interface & Bundled Test Clips -->
+    <section id="sectionUpload" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 saas-card p-6 sm:p-7 flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="font-display text-xl font-extrabold text-[#17172B]">Upload Video to Dub</h2>
+            <span class="px-2.5 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB] text-[11px] font-bold">Step 1</span>
+          </div>
+          <p class="text-xs sm:text-sm text-[#77778A] mb-5">
+            Upload a video featuring a visible speaker. Clips over 30 seconds are accepted automatically — we analyze full audio for voice reference and dub the first 30 seconds.
+          </p>
+
+          <label id="dropZone" for="videoFileInput" class="dropzone-light rounded-2xl p-8 sm:p-10 flex flex-col items-center justify-center cursor-pointer text-center">
+            <div class="w-14 h-14 rounded-2xl bg-[#F2EEFF] text-[#7047EB] flex items-center justify-center mb-4 animate-float">
+              <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+            </div>
+            <p class="text-sm font-bold text-[#17172B]">Drag &amp; drop your video clip here</p>
+            <p class="text-xs text-[#77778A] mt-1 mb-4">MP4, MOV, AVI, MKV, WEBM &bull; Max upload 200 MB &bull; Min 2s duration</p>
+            <span class="px-4 py-2 rounded-xl text-xs font-bold btn-gradient inline-flex items-center gap-1.5">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Browse Files
+            </span>
+            <input id="videoFileInput" type="file" accept="video/*,.mp4,.mov,.avi,.mkv,.webm" class="hidden" />
+          </label>
+
+          <!-- Local Instant Preview & Real XHR Upload Progress -->
+          <div id="uploadFeedbackCard" class="hidden mt-4 p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] space-y-3">
+            <div class="flex items-center gap-3">
+              <img id="localUploadThumb" alt="Selected clip thumbnail" class="hidden w-20 h-12 object-cover rounded-lg border border-[#E8E8EF] bg-[#101223]" />
+              <div class="flex-1 min-w-0">
+                <div id="uploadFileName" class="text-xs font-bold text-[#17172B] truncate"></div>
+                <div id="uploadFileMeta" class="text-[11px] text-[#77778A]"></div>
+              </div>
+              <span id="uploadPctLabel" class="text-xs font-bold text-[#7047EB]">0%</span>
+            </div>
+            <div class="w-full h-2 bg-[#E8E8EF] rounded-full overflow-hidden">
+              <div id="uploadProgressBar" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #7047EB, #4385F5);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-3 rounded-xl bg-[#FAFAFC] border border-[#E8E8EF] flex items-start gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-[#4385F5] shrink-0 mt-0.5"></i>
+            <div class="text-[11px] text-[#77778A]">
+              <strong class="text-[#17172B]">Supported Formats:</strong> MP4 (H.264), MOV, AVI, MKV, WEBM up to 200 MB.
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#FAFAFC] border border-[#E8E8EF] flex items-start gap-2.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+            <div class="text-[11px] text-[#77778A]">
+              <strong class="text-[#17172B]">Privacy First:</strong> Files are processed locally; zero training on user audio/video.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bundled Sample Clips -->
+      <div class="lg:col-span-5 saas-card p-6 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-[#17172B] flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#7047EB]"></i>
+            Built-In Test Clips
+          </h3>
+          <p class="text-xs text-[#77778A] mt-1">
+            Royalty-free clips created for testing multilingual detection, speaker selection, and face verification.
+          </p>
+        </div>
+        <div id="sampleClipsList" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2-3: Original Video Preview, Speaker Verification & Searchable Source Language -->
+    <section id="sectionPreviewAndDetect" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="saas-card p-5 sm:p-6 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-[#17172B]">Step 2: Original Video Preview</h3>
+          <span id="videoDurationBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB]"></span>
+        </div>
+
+        <div id="durationNoticeBanner" class="hidden p-3 rounded-xl bg-[#F2EEFF] border border-[#7047EB]/25 text-xs font-medium text-[#17172B]"></div>
+
+        <div class="video-frame aspect-video">
+          <video id="originalVideoPlayer" controls class="w-full h-full object-contain"></video>
+        </div>
+
+        <div id="voiceRefInfoBox" class="hidden p-3 rounded-xl bg-[#FAFAFC] border border-[#E8E8EF] text-xs text-[#77778A]"></div>
+      </div>
+
+      <div class="saas-card p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <h3 class="text-base font-bold text-[#17172B]">Step 3: Speaker Verification &amp; Language Detection</h3>
+
+          <!-- Face Verification & Speaker Selection Card -->
+          <div id="faceCheckBox" class="p-4 rounded-2xl border border-[#E8E8EF] bg-[#FAFAFC] space-y-3">
+            <div>
+              <div class="flex items-center gap-2 text-sm font-bold">
+                <i id="faceCheckIcon" data-lucide="loader" class="w-5 h-5 text-[#7047EB]"></i>
+                <span id="faceCheckStatusTitle" class="text-[#17172B]">Analyzing speaker face frames...</span>
+              </div>
+              <p id="faceCheckDetails" class="text-xs text-[#77778A] mt-1.5"></p>
+            </div>
+
+            <!-- Interactive Speaker Selection Overlay -->
+            <div id="speakerSelectionContainer" class="hidden space-y-2.5 pt-3 border-t border-[#E8E8EF]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="speakerSelectionPrompt" class="text-xs font-bold text-amber-700">Select the person speaking:</span>
+                <span id="speakerAudioVoicesTag" class="text-[11px] font-mono text-[#77778A]"></span>
+              </div>
+              <div class="relative w-full overflow-hidden rounded-xl border border-[#E8E8EF] bg-[#101223]">
+                <img id="facePreviewImg" alt="Speaker selection frame" class="w-full h-auto block select-none" />
+                <div id="faceMarkersOverlay" class="absolute inset-0"></div>
+              </div>
+              <div id="speakerCandidateButtons" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Searchable Source Language Selector -->
+          <div id="sourceLangBox" class="space-y-2.5 hidden">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-[#17172B]">
+                Detected Spoken Language
+                <span id="detectedLangConfidence" class="ml-1.5 text-emerald-700 font-semibold"></span>
+              </label>
+            </div>
+
+            <div id="langConfidenceWarning" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
+
+            <p class="text-xs text-[#77778A]">Verify or search for the correct spoken language before transcribing:</p>
+
+            <!-- Searchable Custom Combobox synced with #sourceLangSelect -->
+            <div class="relative" id="sourceLangCombobox">
+              <button type="button" id="sourceLangTrigger" onclick="toggleSourceLangDropdown()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] hover:bg-white text-sm text-[#17172B] flex items-center justify-between transition focus:outline-none focus:border-[#7047EB]">
+                <span id="sourceLangTriggerLabel" class="flex items-center gap-2 font-medium">Select language...</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[#77778A]"></i>
+              </button>
+
+              <div id="sourceLangDropdown" class="hidden absolute z-30 left-0 right-0 mt-1.5 bg-white border border-[#E8E8EF] rounded-xl shadow-lg p-2 space-y-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-[#77778A] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="sourceLangSearch" type="text" placeholder="Search language name or code..." oninput="filterSourceLangOptions()" class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E8E8EF] bg-[#FAFAFC] text-xs text-[#17172B] focus:outline-none focus:border-[#7047EB]" />
+                </div>
+                <div id="sourceLangDropdownList" class="max-h-48 overflow-y-auto custom-scrollbar space-y-1"></div>
+              </div>
+              <select id="sourceLangSelect" class="sr-only" aria-hidden="true"></select>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnStartTranscribe" type="button" class="hidden w-full py-3 px-4 rounded-xl text-sm font-bold btn-gradient flex items-center justify-center gap-2">
+          <i data-lucide="file-audio" class="w-4 h-4"></i>
+          Transcribe Speech in Selected Language
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Editable Source Transcript -->
+    <section id="sectionTranscript" class="hidden saas-card p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-[#17172B]">Step 4: Review &amp; Edit Source Transcript</h3>
+          <p class="text-xs text-[#77778A]">Correct any transcription typos before translation to improve dubbed pacing and accuracy.</p>
+        </div>
+        <span id="transcriptLangTag" class="px-3 py-1 rounded-full bg-[#F2EEFF] text-[#7047EB] text-xs font-mono font-bold"></span>
+      </div>
+
+      <textarea id="sourceTranscriptInput" rows="4" class="w-full bg-[#FAFAFC] border border-[#E8E8EF] rounded-2xl p-4 text-sm text-[#17172B] focus:bg-white focus:border-[#7047EB] outline-none transition"></textarea>
+
+      <div class="flex justify-end">
+        <button id="btnSaveTranscript" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold btn-gradient flex items-center gap-2">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          Confirm Transcript &amp; Select Target Languages
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 5 & 6: Searchable Target Language Selection & Editable Translations -->
+    <section id="sectionTargetsAndTranslations" class="hidden saas-card p-6 space-y-6">
+      <div class="space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-[#17172B]">Step 5: Select Target Languages</h3>
+            <p class="text-xs text-[#77778A]">Choose one or more target languages. Cloning-ready vs standard synthetic fallback languages are clearly marked.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Voice Cloning</span>
+            <span class="flex items-center gap-1.5 text-amber-700"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Synthetic Fallback</span>
+          </div>
+        </div>
+
+        <!-- Searchable Filter & Selected Indicators -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-[#77778A] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="targetLangSearch" type="text" placeholder="Search target languages by name, native name, or code (e.g. Spanish, hi, తెలుగు)..." oninput="filterTargetLanguageGrid()" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E8E8EF] bg-[#FAFAFC] text-xs sm:text-sm text-[#17172B] focus:bg-white focus:outline-none focus:border-[#7047EB]" />
+          </div>
+          <div class="flex items-center gap-2 text-xs text-[#77778A] shrink-0">
+            <button type="button" onclick="clearSelectedTargets()" class="px-3 py-2 rounded-xl btn-secondary-light text-xs font-semibold">Clear Selected</button>
+          </div>
+        </div>
+
+        <!-- Selected Target Chips -->
+        <div id="selectedTargetsBar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-xl bg-[#F2EEFF]/70 border border-[#7047EB]/20">
+          <span class="text-xs font-bold text-[#7047EB]">Selected:</span>
+          <div id="selectedTargetsChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="targetLanguagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-72 overflow-y-auto custom-scrollbar p-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex justify-end">
+          <button id="btnTranslateSelected" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold btn-gradient flex items-center gap-2">
+            <i data-lucide="languages" class="w-4 h-4"></i>
+            Translate Selected (<span id="selectedTargetCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 6: Editable Translations -->
+      <div id="translationsEditorContainer" class="hidden border-t border-[#E8E8EF] pt-6 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-[#17172B]">Step 6: Review &amp; Edit Translations</h3>
+          <p class="text-xs text-[#77778A]">Edit wording before generating audio so the spoken duration fits your clip cleanly.</p>
+        </div>
+        <div id="translationCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7 & 8: Voice Consent, Honest Cloning Availability & Speech Audio Preview -->
+    <section id="sectionVoiceAndAudio" class="hidden saas-card p-6 space-y-6">
+      <div class="bg-[#FAFAFC] border border-[#E8E8EF] rounded-2xl p-5 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#F2EEFF] text-[#7047EB] flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-[#17172B]">Step 7: Voice Processing &amp; Cloning Consent</h3>
+            <p class="text-xs text-[#77778A] mt-1 leading-relaxed">
+              Voice preservation replicates vocal timbre and pitch from the speaker reference extracted from your video. Explicit permission is required before audio synthesis.
+            </p>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-[#E8E8EF] cursor-pointer hover:border-[#7047EB]/50 transition">
+          <input id="voiceConsentCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#7047EB] rounded" />
+          <span class="text-xs text-[#17172B] leading-relaxed">
+            <strong>Explicit Permission Confirmation:</strong> I confirm that I am the speaker or have explicit permission from the person in this video to process and clone their voice. Recordings stay local and are never used to train external AI models.
+          </span>
+        </label>
+
+        <!-- Honest Voice Preservation Availability Summary -->
+        <div id="voiceAvailabilityBox" class="hidden p-4 rounded-xl bg-white border border-[#E8E8EF] text-xs space-y-2">
+          <div class="font-bold text-[#17172B]">Voice Preservation Readiness by Selected Language</div>
+          <div id="voiceAvailabilityList" class="space-y-1.5"></div>
+        </div>
+
+        <label id="syntheticFallbackChoiceBox" class="hidden flex items-start gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer hover:border-amber-400 transition">
+          <input id="allowSyntheticFallbackCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-600 rounded" />
+          <span class="text-xs text-amber-900 leading-relaxed">
+            <strong>Continue with Standard Synthetic Fallback:</strong> Voice preservation is unavailable for one or more selected targets in this environment/model. Check to explicitly generate clearly labeled synthetic neural speech instead (does <em>not</em> match the speaker's voice).
+          </span>
+        </label>
+
+        <div class="flex justify-end">
+          <button id="btnGenerateSpeech" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold btn-gradient flex items-center gap-2" disabled>
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            Generate Dubbed Speech Tracks
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 8: Audio Preview Cards -->
+      <div id="audioPreviewContainer" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-[#17172B]">Step 8: Preview Generated Audio Tracks</h3>
+            <p class="text-xs text-[#77778A]">Listen to each dubbed speech track (mixed with preserved ambiance) before generating lip-synced video.</p>
+          </div>
+          <button id="btnGenerateLipSync" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-2 transition">
+            <i data-lucide="film" class="w-4 h-4"></i>
+            Generate Lip-Synced Videos
+          </button>
+        </div>
+
+        <div id="audioPreviewCards" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 9 & 10: Video Preview, Comparison & Reliable Download -->
+    <section id="sectionFinalComparison" class="hidden saas-card p-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-[#17172B] flex items-center gap-2">
+            <i data-lucide="split-square-horizontal" class="w-5 h-5 text-[#7047EB]"></i>
+            Final Dubbed Video Preview &amp; Comparison
+          </h3>
+          <p class="text-xs text-[#77778A] mt-1">
+            Compare original vs dubbed outputs side-by-side. Mouth articulation tracks the final dubbed audio while preserving facial expression.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSyncPlayBoth" type="button" class="px-4 py-2 rounded-xl text-xs font-bold btn-gradient flex items-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i> Play Comparison
+          </button>
+          <button id="btnSyncPauseBoth" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold btn-secondary-light flex items-center gap-1.5">
+            <i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause Both
+          </button>
+        </div>
+      </div>
+
+      <!-- Target Language Switcher Tabs -->
+      <div id="comparisonTabs" class="flex flex-wrap gap-2 border-b border-[#E8E8EF] pb-3"></div>
+
+      <!-- Side-by-Side Players -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-[#17172B]">Original Source Clip (Muted during sync play)</span>
+            <span id="compOrigLang" class="px-2.5 py-0.5 rounded-full bg-[#F4F4F9] text-[#77778A]"></span>
+          </div>
+          <div class="video-frame aspect-video">
+            <video id="compOriginalVideo" controls muted class="w-full h-full object-contain"></video>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-[#17172B]">Dubbed &amp; Lip-Synced Output</span>
+            <span id="compDubbedBadge" class="px-2.5 py-0.5 rounded-full bg-[#F2EEFF] text-[#7047EB] border border-[#7047EB]/20"></span>
+          </div>
+          <div class="video-frame aspect-video">
+            <video id="compDubbedVideo" controls class="w-full h-full object-contain"></video>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <span id="compEngineNote" class="text-xs text-[#77778A]"></span>
+            <button id="btnDownloadActiveVideo" type="button" onclick="downloadActiveDubbedVideo()" class="px-4 py-2 rounded-xl text-xs font-bold btn-gradient flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download MP4
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Processing Information & Video Details + All Exports -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 border-t border-[#E8E8EF] pt-5">
+        <div class="lg:col-span-5 p-4 rounded-2xl bg-[#FAFAFC] border border-[#E8E8EF] space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#77778A]">Processing Information &amp; Video Details</h4>
+          <dl id="compVideoDetailsList" class="grid grid-cols-2 gap-y-2 gap-x-3 text-xs"></dl>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#77778A]">All Exported Dubbed Videos</h4>
+          <div id="allExportsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Logs Drawer -->
+    <section id="logsSection" class="hidden saas-card p-5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-[#77778A] flex items-center gap-1.5">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-[#7047EB]"></i> Pipeline Execution Log
+        </h4>
+      </div>
+      <div id="jobLogsList" class="bg-[#FAFAFC] border border-[#E8E8EF] rounded-xl p-3.5 max-h-40 overflow-y-auto custom-scrollbar font-mono text-[11px] text-[#17172B] space-y-1"></div>
+    </section>
+
+  </main>
+
+  <!-- Language Capability Matrix Modal -->
+  <div id="registryModal" class="hidden fixed inset-0 z-50 bg-[#17172B]/30 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="registryModalPanel" class="saas-card max-w-5xl w-full max-h-[85vh] flex flex-col bg-white shadow-2xl">
+      <div class="p-5 border-b border-[#E8E8EF] flex items-center justify-between gap-4">
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-[#17172B]">Multilingual Pipeline Support Registry</h3>
+          <p class="text-xs text-[#77778A]">Per-stage capability check. Voice cloning is enabled only where cross-lingual speaker transfer is verified.</p>
+        </div>
+        <button id="btnCloseRegistry" type="button" class="p-2 rounded-xl bg-[#FAFAFC] hover:bg-[#F2EEFF] text-[#17172B] border border-[#E8E8EF] transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-auto custom-scrollbar">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#E8E8EF] text-[#77778A] bg-[#FAFAFC]">
+              <th class="py-2.5 px-3 font-semibold">Language</th>
+              <th class="py-2.5 px-3 font-semibold">ASR / Detect</th>
+              <th class="py-2.5 px-3 font-semibold">Translation</th>
+              <th class="py-2.5 px-3 font-semibold">Voice Cloning</th>
+              <th class="py-2.5 px-3 font-semibold">Synthetic Fallback</th>
+              <th class="py-2.5 px-3 font-semibold">Lip-Sync</th>
+              <th class="py-2.5 px-3 font-semibold">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="registryTableBody" class="divide-y divide-[#E8E8EF]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/motion.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

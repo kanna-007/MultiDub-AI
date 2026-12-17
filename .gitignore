@@ -1,0 +1,46 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Node
+node_modules/
+
+# Build files
+dist/
+build/
+
+# AI model weights
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+
+# Storage and user data
+storage/
+
+# Generated media
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.mkv
+
+# Keep demonstration videos
+!samples/*.mp4
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE
+.vscode/
+.idea/
